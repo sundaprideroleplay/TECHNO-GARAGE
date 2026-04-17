@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEKNO GARAGE</title>
+    <script src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Source+Code+Pro:wght@600&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { 
+            --metal-dark: #1a1c1e;
+            --metal-light: #2d3135;
+            --tekno-blue: #00d4ff; /* Sesuai Biru Logo */
+            --tekno-silver: #c0c0c0;
+            --danger: #ff4d4d;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--metal-dark); 
+            color: #e5e7eb;
+            margin: 0;
+        }
+
+        .heading-retro { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+        .font-mono-custom { font-family: 'Source Code Pro', monospace; }
+
+        /* Retro UI Elements */
+        .retro-card {
+            background: var(--metal-light);
+            border: 3px solid #3f444a;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.5);
+            border-radius: 4px;
+        }
+
+        .btn-tekno {
+            background: linear-gradient(135deg, #0088cc 0%, #00d4ff 100%);
+            color: white;
+            padding: 10px 24px;
+            border: 2px solid white;
+            font-family: 'Oswald', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.3);
+            transition: all 0.1s;
+        }
+
+        .btn-tekno:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.4);
+        }
+
+        .btn-tekno:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px rgba(0,0,0,0);
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Sidebar Industrial */
+        .sidebar { 
+            width: 280px; 
+            height: 100vh; 
+            position: fixed; 
+            background: #0f1113; 
+            border-right: 4px solid var(--metal-light);
+            z-index: 50; 
+        }
+
+        .nav-link { 
+            padding: 15px 25px; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            color: #6b7280;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .nav-link:hover { background: #1f2937; color: var(--tekno-blue); }
+        .nav-link.active { 
+            background: #1f2937; 
+            color: var(--tekno-blue); 
+            border-left: 6px solid var(--tekno-blue);
+        }
+
+        /* Table Style */
+        .table-retro { width: 100%; }
+        .table-retro th { 
+            background: #111827; 
+            padding: 15px; 
+            text-align: left; 
+            color: var(--tekno-blue);
+            font-family: 'Oswald', sans-serif;
+            border-bottom: 2px solid #374151;
+        }
+        .table-retro td { padding: 15px; border-bottom: 1px solid #374151; }
+
+        /* Inputs */
+        .retro-input {
+            background: #111827;
+            border: 2px solid #374151;
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            width: 100%;
+        }
+        .retro-input:focus { border-color: var(--tekno-blue); outline: none; }
+
+        .modal { 
+            display: none; position: fixed; inset: 0; 
+            background: rgba(0,0,0,0.85); z-index: 100; 
+            align-items: center; justify-content: center; 
+        }
+        .modal.active { display: flex; }
+
+        /* Badge Status */
+        .status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .dot-online { background: #00ff88; box-shadow: 0 0 10px #00ff88; }
+        .dot-offline { background: #ff4d4d; }
+    </style>
+</head>
+<body>
+
+    <section id="page-landing" class="page active">
+        <header class="bg-[#0f1113] border-b-4 border-[#2d3135] sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-5">
+                    <img src="LOGOTEKNO.png" class="h-16">
+                    <div>
+                        <h1 class="heading-retro text-3xl font-bold text-white leading-none">TEKNO GARAGE</h1>
+                        <p class="text-[11px] text-blue-400 font-bold tracking-[0.2em] mt-1">BENGKEL TERPECAYA NO 1 DI SUNDAPRIDE</p>
+                    </div>
+                </div>
+                <div class="flex gap-8 items-center">
+                    <button onclick="showPage('page-staff-portal')" class="heading-retro text-sm text-gray-400 hover:text-white">STAFF AREA</button>
+                    <button onclick="loginAdmin()" class="btn-tekno">LOGIN OWNER</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-12">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="space-y-8">
+                    <div class="inline-block bg-blue-900/30 border border-blue-500 px-4 py-1 text-blue-400 text-xs font-bold rounded">
+                        SERVICE & PERFORMANCE CENTER
+                    </div>
+                    <h2 class="heading-retro text-6xl text-white leading-tight">KAMI SIAP MERAWAT<br><span class="text-blue-500">MOBIL- MOBIL ANDA!</span></h2>
+                    <p class="text-gray-400 text-lg leading-relaxed max-w-lg">Pusat mekanik profesional dengan spesialisasi mesin berat, modifikasi visual, dan penyetelan ECU tingkat lanjut. Kualitas adalah harga mati.</p>
+                    <div id="recruitment-container"></div>
+                </div>
+                
+                <div class="retro-card p-3">
+                    <div id="slider-container" class="aspect-video relative overflow-hidden bg-black"></div>
+                    <div class="p-5 flex justify-between items-center bg-[#111827]">
+                        <h3 id="slide-title" class="heading-retro text-lg text-blue-400"></h3>
+                        <div class="flex gap-4">
+                            <button onclick="prevSlide()" class="text-white hover:text-blue-400"><i class="fas fa-arrow-left"></i></button>
+                            <button onclick="nextSlide()" class="text-white hover:text-blue-400"><i class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-24 grid md:grid-cols-3 gap-10">
+                <div class="retro-card p-10 hover:border-blue-500 transition-colors">
+                    <i class="fas fa-tools text-4xl text-blue-500 mb-6"></i>
+                    <h4 class="heading-retro text-xl mb-4 text-white">SERVIS BERAT</h4>
+                    <p class="text-gray-400 text-sm">Perbaikan mesin total dan perawatan berkala kendaraan kelas berat maupun harian.</p>
+                </div>
+                <div class="retro-card p-10 hover:border-blue-500 transition-colors border-t-blue-500">
+                    <i class="fas fa-microchip text-4xl text-blue-500 mb-6"></i>
+                    <h4 class="heading-retro text-xl mb-4 text-white">SYSTEM KELISTRIKAN</h4>
+                    <p class="text-gray-400 text-sm">Pemetaan ulang sistem elektronik kendaraan untuk tenaga maksimal tanpa batas.</p>
+                </div>
+                <div class="retro-card p-10 hover:border-blue-500 transition-colors">
+                    <i class="fas fa-spray-can text-4xl text-blue-500 mb-6"></i>
+                    <h4 class="heading-retro text-xl mb-4 text-white">CUSTOM BODY</h4>
+                    <p class="text-gray-400 text-sm">Pengecatan premium dan pemasangan bodykit dengan detail presisi tinggi.</p>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <section id="page-admin" class="page">
+        <div class="sidebar">
+            <div class="p-8 text-center border-b border-gray-800">
+                <img src="LOGOTEKNO.png" class="h-20 mx-auto mb-4">
+                <p class="heading-retro text-blue-400 text-sm font-bold">DASHBOARD OWNER</p>
+            </div>
+            <nav class="mt-6">
+                <button onclick="switchTab('adm-finance', this)" class="nav-link active w-full"><i class="fas fa-cash-register"></i> Keuangan</button>
+                <button onclick="switchTab('adm-staff', this)" class="nav-link w-full"><i class="fas fa-user-gear"></i> Tim Mekanik</button>
+                <button onclick="switchTab('adm-apply', this)" class="nav-link w-full"><i class="fas fa-file-signature"></i> Lamaran</button>
+                <button onclick="switchTab('adm-content', this)" class="nav-link w-full"><i class="fas fa-camera-retro"></i> Galeri Foto</button>
+                <button onclick="switchTab('adm-settings', this)" class="nav-link w-full"><i class="fas fa-cogs"></i> Konfigurasi</button>
+            </nav>
+            <div class="absolute bottom-10 w-full px-8">
+                <button onclick="location.reload()" class="text-xs font-bold text-red-500 hover:text-white flex items-center gap-2"><i class="fas fa-power-off"></i> SHUTDOWN SESSION</button>
+            </div>
+        </div>
+
+        <div class="ml-[280px] p-10">
+            <div id="adm-finance" class="adm-panel space-y-8">
+                <div class="grid grid-cols-4 gap-6">
+                    <div class="retro-card p-6 border-l-4 border-white"><p class="text-xs text-gray-400 mb-1 font-bold uppercase">Total Saldo</p><h3 id="bal-total" class="text-3xl font-bold text-white font-mono-custom">Rp 0</h3></div>
+                    <div class="retro-card p-6 border-l-4 border-blue-500"><p class="text-xs text-gray-400 mb-1 font-bold uppercase">Operasional (50%)</p><h3 id="bal-opr" class="text-2xl font-bold text-blue-400 font-mono-custom">Rp 0</h3></div>
+                    <div class="retro-card p-6 border-l-4 border-green-500"><p class="text-xs text-gray-400 mb-1 font-bold uppercase">Dana Gaji (30%)</p><h3 id="bal-gaji" class="text-2xl font-bold text-green-400 font-mono-custom">Rp 0</h3></div>
+                    <div class="retro-card p-6 border-l-4 border-tekno-silver"><p class="text-xs text-gray-400 mb-1 font-bold uppercase">Owner Profit (20%)</p><h3 id="bal-owner" class="text-2xl font-bold text-tekno-silver font-mono-custom">Rp 0</h3></div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-4 space-y-6">
+                        <div class="retro-card p-8">
+                            <h4 class="heading-retro text-blue-400 mb-6 border-b border-gray-700 pb-2">Transaksi MASUK</h4>
+                            <div class="space-y-4">
+                                <input type="text" id="tx-desc" class="retro-input" placeholder="Nama Customer / Jasa">
+                                <input type="number" id="tx-amt" class="retro-input" placeholder="Jumlah (Tanpa Titik)">
+                                <button onclick="processFinance()" class="btn-tekno w-full">SIMPAN DATA</button>
+                            </div>
+                        </div>
+                        <div class="retro-card p-8">
+                            <h4 class="heading-retro text-red-400 mb-6 border-b border-gray-700 pb-2">Penarikan Saldo</h4>
+                            <div class="space-y-4">
+                                <select id="wd-target" class="retro-input">
+                                    <option value="opr">Operasional</option>
+                                    <option value="gaji">Dana Gaji</option>
+                                    <option value="owner">Owner</option>
+                                </select>
+                                <input type="number" id="wd-amt" class="retro-input" placeholder="Jumlah WD">
+                                <button onclick="processWithdraw()" class="w-full py-3 bg-red-900/50 hover:bg-red-700 text-white font-bold rounded border border-red-500 uppercase text-xs">Proses Penarikan</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-span-8 retro-card overflow-hidden">
+                        <div class="p-5 bg-black/40 border-b border-gray-700 flex justify-between items-center">
+                            <span class="heading-retro text-sm">LOG BOOK TRANSAKSI</span>
+                            <button onclick="confirmReset('finance')" class="text-red-500 text-xs font-bold hover:underline">HAPUS SEMUA DATA</button>
+                        </div>
+                        <div class="max-h-[550px] overflow-y-auto">
+                            <table class="table-retro">
+                                <tbody id="log-list"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-staff" class="adm-panel hidden space-y-8">
+                <div class="flex justify-between items-center">
+                    <h2 class="heading-retro text-3xl font-bold">DAFTAR MEKANIK</h2>
+                    <div class="flex gap-4">
+                        <button onclick="exportGajiWord()" class="px-6 py-2 border-2 border-gray-600 rounded text-sm font-bold hover:bg-gray-700 uppercase">Cetak Report Gaji</button>
+                        <button onclick="openModal('modal-tambah-staff')" class="btn-tekno">Tambah Mekanik Baru</button>
+                    </div>
+                </div>
+                <div class="retro-card overflow-hidden">
+                    <table class="table-retro">
+                        <thead>
+                            <tr><th>IDENTITAS</th><th>RANK</th><th class="text-center">DURASI KERJA</th><th class="text-right">KOMISI GAJI</th><th class="text-center">MANAJEMEN</th></tr>
+                        </thead>
+                        <tbody id="adm-staff-list"></tbody>
+                        <tfoot id="adm-staff-foot" class="bg-black/30 font-bold"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adm-apply" class="adm-panel hidden space-y-8">
+                <h2 class="heading-retro text-3xl">Pendaftar Baru</h2>
+                <div class="retro-card">
+                    <table class="table-retro">
+                        <tbody id="adm-apply-list"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adm-content" class="adm-panel hidden space-y-8">
+                <h2 class="heading-retro text-3xl">KONTEN TESTIMONI</h2>
+                <div class="grid grid-cols-12 gap-8">
+                    <div class="col-span-4 retro-card p-8 h-fit space-y-5">
+                        <input type="text" id="gal-url" class="retro-input" placeholder="Gambar URL (Discord/Imgur)">
+                        <input type="text" id="gal-title" class="retro-input" placeholder="Caption Foto">
+                        <button onclick="addGalleryItem()" class="btn-tekno w-full">UPLOAD KE WEB</button>
+                    </div>
+                    <div class="col-span-8 retro-card p-6">
+                        <div id="gallery-list-admin" class="grid grid-cols-3 gap-6"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="adm-settings" class="adm-panel hidden space-y-8">
+                <h2 class="heading-retro text-3xl text-red-500">SYSTEM CONFIG</h2>
+                <div class="grid grid-cols-2 gap-8">
+                    <div class="retro-card p-8">
+                        <h3 class="heading-retro text-sm mb-6 text-blue-400">Payroll Rate (Per Minute)</h3>
+                        <div id="salary-settings-list" class="space-y-4"></div>
+                        <button onclick="saveSalaryRates()" class="btn-tekno w-full mt-8">Simpan Update Gaji</button>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="retro-card p-8 flex justify-between items-center">
+                            <div><h3 class="heading-retro text-sm">Status Rekrutmen</h3><p class="text-xs text-gray-500 mt-1">Status lamaran di halaman depan</p></div>
+                            <input type="checkbox" id="recruit-toggle" onchange="toggleRecruitment(this.checked)" class="w-8 h-8 cursor-pointer">
+                        </div>
+                        <div class="retro-card p-8 border-red-900 bg-red-900/10">
+                            <h3 class="heading-retro text-red-500 text-sm mb-2 font-bold">Reset Data Kerja</h3>
+                            <p class="text-xs text-gray-400 mb-6">Proses ini akan mereset semua jam kerja mekanik menjadi 0 menit. Lakukan SETELAH gajian mingguan.</p>
+                            <button onclick="confirmReset('duty')" class="w-full py-4 bg-red-600 hover:bg-red-700 text-white font-bold rounded shadow-lg transition-all uppercase">RESET KERJA MINGGUAN</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="page-staff-portal" class="page">
+        <div class="max-w-6xl mx-auto p-12">
+            <div class="flex justify-between items-end mb-12 pb-6 border-b-4 border-gray-700">
+                <div>
+                    <h2 class="heading-retro text-5xl font-bold text-white">ABSENSI MEKANIK</h2>
+                    <p class="text-blue-400 font-bold mt-2 uppercase tracking-widest">Clock In/Out System</p>
+                </div>
+                <button onclick="showPage('page-landing')" class="heading-retro text-gray-500 hover:text-white transition-colors">BACK TO FRONT OFFICE</button>
+            </div>
+            
+            <div class="grid grid-cols-12 gap-10">
+                <div class="col-span-4">
+                    <div class="retro-card p-8">
+                        <h3 class="heading-retro text-blue-400 mb-6 flex items-center gap-3"><i class="fas fa-trophy text-yellow-500"></i> Most Productive</h3>
+                        <div id="duty-leaderboard" class="space-y-4"></div>
+                    </div>
+                </div>
+                <div class="col-span-8">
+                    <div id="staff-duty-list" class="grid grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-tambah-staff" class="modal"><div class="retro-card p-10 w-96"><h2 class="heading-retro text-xl mb-8 text-center text-white">REKRUT MEKANIK BARU</h2><div class="space-y-5"><input type="text" id="stf-nama" placeholder="NAMA LENGKAP" class="retro-input uppercase"><select id="stf-jabatan" class="retro-input"><option value="Manager">MANAGER</option><option value="Expert">EXPERT</option><option value="Junior">JUNIOR</option><option value="Recruit">RECRUIT</option></select><input type="password" id="stf-pin" placeholder="PIN AKSES (4 DIGIT)" class="retro-input text-center text-xl tracking-widest" maxlength="4"></div><div class="flex gap-4 mt-10"><button onclick="closeModal('modal-tambah-staff')" class="flex-1 py-3 text-gray-500 font-bold uppercase hover:text-white">BATAL</button><button onclick="processAddStaff()" class="flex-1 btn-tekno">DAFTARKAN</button></div></div></div>
+    <div id="modal-edit-staff" class="modal"><div class="retro-card p-10 w-96"><h2 class="heading-retro text-xl mb-8 text-center text-blue-400">KOREKSI DATA TIM</h2><input type="hidden" id="edit-stf-id"><div class="space-y-5"><input type="text" id="edit-stf-nama" class="retro-input uppercase"><select id="edit-stf-jabatan" class="retro-input"><option value="Manager">MANAGER</option><option value="Expert">EXPERT</option><option value="Junior">JUNIOR</option><option value="Recruit">RECRUIT</option></select><input type="text" id="edit-stf-pin" class="retro-input text-center text-xl tracking-widest" maxlength="4"></div><div class="flex gap-4 mt-10"><button onclick="closeModal('modal-edit-staff')" class="flex-1 py-3 text-gray-500 font-bold uppercase">BATAL</button><button onclick="processUpdateStaff()" class="flex-1 btn-tekno">UPDATE DATA</button></div></div></div>
+    <div id="modal-lamaran" class="modal"><div class="retro-card p-12 w-full max-w-xl"><h2 class="heading-retro text-3xl font-bold mb-8 text-center text-white">REGISTRASI CALON MEKANIK</h2><div class="space-y-6"><input type="text" id="app-nama" placeholder="NAMA LENGKAP IC" class="retro-input"><input type="text" id="app-kontak" placeholder="NOMOR TELEPON / DISCORD" class="retro-input"><textarea id="app-pengalaman" placeholder="SEBUTKAN PENGALAMAN KERJA / SKILL..." class="retro-input h-40"></textarea></div><button onclick="submitApplication()" class="w-full btn-tekno mt-8 py-4 text-lg">KIRIM LAMARAN KERJA</button><button onclick="closeModal('modal-lamaran')" class="w-full text-gray-600 mt-6 text-xs font-bold uppercase hover:text-gray-400">CANCEL</button></div></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, push, remove, update } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDhQcwvJUMYuG3AGszM4ZiBnzspb9wAb48",
+            authDomain: "techno-garage.firebaseapp.com",
+            projectId: "techno-garage",
+            storageBucket: "techno-garage.firebasestorage.app",
+            messagingSenderId: "457295870852",
+            appId: "1:457295870852:web:239aff981589a54a43bbd1",
+            databaseURL: "https://techno-garage-default-rtdb.asia-southeast1.firebasedatabase.app/"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const dbRT = getDatabase(app);
+        const rootRef = ref(dbRT, 'rpm_system');
+
+        let db = { staff: [], logs: [], gallery: [], apps: [], rates: { "Manager": 15, "Expert": 10, "Junior": 7, "Recruit": 5 }, recruitmentOpen: true };
+        let currentSlide = 0;
+        const LIMIT_MINUTES = 840;
+
+        onValue(rootRef, (snap) => {
+            const data = snap.val();
+            if(data) {
+                db = {
+                    ...data,
+                    staff: data.staff ? Object.entries(data.staff).map(([id, val]) => ({id, ...val})) : [],
+                    logs: data.logs ? Object.entries(data.logs).map(([id, val]) => ({id, ...val})).reverse() : [],
+                    gallery: data.gallery ? Object.entries(data.gallery).map(([id, val]) => ({id, ...val})) : [],
+                    apps: data.apps ? Object.entries(data.apps).map(([id, val]) => ({id, ...val})) : [],
+                    rates: data.rates || db.rates,
+                    recruitmentOpen: data.recruitmentOpen !== undefined ? data.recruitmentOpen : true
+                };
+            }
+            render();
+            initSlider();
+            renderSettings();
+            renderAdminGallery();
+        });
+
+        function render() {
+            // Finance
+            let b = { opr: 0, gaji: 0, owner: 0 };
+            db.logs.forEach(l => { 
+                if(l.type === 'income') { b.opr += l.amt*0.5; b.gaji += l.amt*0.3; b.owner += l.amt*0.2; } 
+                else if(l.type === 'withdraw') { b[l.target] -= l.amt; } 
+            });
+            document.getElementById('bal-total').innerText = "Rp " + (b.opr+b.gaji+b.owner).toLocaleString();
+            document.getElementById('bal-opr').innerText = "Rp " + b.opr.toLocaleString();
+            document.getElementById('bal-gaji').innerText = "Rp " + b.gaji.toLocaleString();
+            document.getElementById('bal-owner').innerText = "Rp " + b.owner.toLocaleString();
+            document.getElementById('log-list').innerHTML = db.logs.map(l => `<tr class="group"><td class="py-4"><div class="text-[10px] text-gray-500 font-bold mb-1">${l.date}</div><div class="font-bold text-gray-200 uppercase">${l.desc} ${l.target ? '<span class="text-blue-500">['+l.target+']</span>' : ''}</div></td><td class="text-right font-mono-custom font-bold ${l.type==='income'?'text-green-400':'text-red-400'}">${l.type==='income'?'+':'-'} Rp ${l.amt.toLocaleString()}</td><td class="w-16 text-center"><button onclick="deleteLog('${l.id}')" class="text-gray-700 hover:text-red-500"><i class="fas fa-trash"></i></button></td></tr>`).join('');
+
+            // Roster
+            let totalGajiSemua = 0;
+            document.getElementById('adm-staff-list').innerHTML = db.staff.map(s => {
+                const totalMins = Math.floor((s.totalSec || 0) / 60);
+                const salary = Math.min(totalMins, LIMIT_MINUTES) * (db.rates[s.jabatan] || 0);
+                totalGajiSemua += salary;
+                return `<tr><td><div class="font-bold text-white uppercase">${s.nama}</div><div class="text-[10px] text-gray-500">ACCESS CODE: ${s.pin}</div></td><td><span class="px-2 py-1 bg-gray-800 text-blue-400 rounded text-[10px] font-bold">${s.jabatan}</span></td><td class="text-center font-mono-custom ${totalMins >= LIMIT_MINUTES ? 'text-red-500 font-bold' : 'text-gray-300'}">${totalMins} MIN</td><td class="text-right font-bold text-green-400">Rp ${salary.toLocaleString()}</td><td class="text-center"><button onclick="openEditStaff('${s.id}')" class="p-2 text-gray-500 hover:text-blue-400"><i class="fas fa-edit"></i></button><button onclick="deleteStaff('${s.id}')" class="p-2 text-gray-500 hover:text-red-400"><i class="fas fa-trash"></i></button></td></tr>`;
+            }).join('');
+            document.getElementById('adm-staff-foot').innerHTML = `<tr><td colspan="3" class="text-right p-6 heading-retro">TOTAL ESTIMASI PAYROLL:</td><td class="text-right p-6 text-green-400 text-xl font-mono-custom">Rp ${totalGajiSemua.toLocaleString()}</td><td></td></tr>`;
+
+            // Applications
+            document.getElementById('adm-apply-list').innerHTML = db.apps.map(a => `<tr class="border-b border-gray-800"><td class="p-6"><div class="font-bold text-blue-400 text-lg uppercase">${a.nama}</div><div class="text-xs text-gray-500 font-bold">${a.kontak}</div></td><td class="p-6"><div class="text-xs bg-black/40 p-4 rounded-lg border border-gray-700 italic text-gray-400">"${a.pengalaman}"</div></td><td class="p-6 text-center space-x-6"><button onclick="acceptApp('${a.id}')" class="text-green-400 font-bold hover:underline">HIRE</button><button onclick="deleteApp('${a.id}')" class="text-red-400 font-bold hover:underline">DENY</button></td></tr>`).join('');
+
+            // Terminal
+            document.getElementById('staff-duty-list').innerHTML = db.staff.map(s => `<div onclick="toggleDuty('${s.id}')" class="retro-card p-8 cursor-pointer hover:border-blue-400 transition-all text-center ${s.status==='ON'?'border-green-500 bg-green-900/10 scale-105 z-10':''}"><div class="text-4xl mb-4 ${s.status==='ON'?'text-green-400':'text-gray-700'}"><i class="fas fa-id-badge"></i></div><h4 class="heading-retro text-lg text-white">${s.nama}</h4><div class="mt-4"><span class="status-dot ${s.status==='ON'?'dot-online':'dot-offline'}"></span><span class="text-xs font-bold uppercase ${s.status==='ON'?'text-green-400':'text-gray-500'}">${s.status} DUTY</span></div></div>`).join('');
+            const sortedStaff = [...db.staff].sort((a,b) => (b.totalSec || 0) - (a.totalSec || 0));
+            document.getElementById('duty-leaderboard').innerHTML = sortedStaff.slice(0,5).map((s, i) => `<div class="flex justify-between items-center p-3 border-b border-gray-800 last:border-0"><span class="text-sm font-bold text-gray-400 uppercase">${i+1}. ${s.nama}</span><span class="font-mono-custom text-blue-400">${Math.floor((s.totalSec || 0)/60)}m</span></div>`).join('');
+
+            const rc = document.getElementById('recruitment-container');
+            rc.innerHTML = db.recruitmentOpen ? `<button onclick="openModal('modal-lamaran')" class="btn-tekno py-4 px-12 text-lg">APPLY FOR MECHANIC</button>` : `<div class="p-6 bg-red-900/20 text-red-400 rounded-lg text-sm font-bold border border-red-900/50 text-center uppercase tracking-widest">RECRUITMENT CLOSED</div>`;
+            document.getElementById('recruit-toggle').checked = db.recruitmentOpen;
+        }
+
+        // Functions
+        window.deleteLog = (id) => remove(ref(dbRT, `rpm_system/logs/${id}`));
+        window.deleteStaff = (id) => { if(confirm("Hapus mekanik dari roster?")) remove(ref(dbRT, `rpm_system/staff/${id}`)); };
+        window.deleteApp = (id) => { if(confirm("Tolak lamaran ini?")) remove(ref(dbRT, `rpm_system/apps/${id}`)); };
+        window.deleteGalleryItem = (id) => { if(confirm("Hapus foto dari galeri?")) remove(ref(dbRT, `rpm_system/gallery/${id}`)); };
+
+        window.renderAdminGallery = () => { 
+            const list = document.getElementById('gallery-list-admin');
+            list.innerHTML = db.gallery.map(img => `<div class="relative group aspect-square rounded overflow-hidden border-2 border-gray-700"><img src="${img.url}" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"><div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-all p-3"><span class="heading-retro text-[10px] text-blue-400 mb-3 text-center">${img.title}</span><button onclick="deleteGalleryItem('${img.id}')" class="text-red-500 text-[10px] font-bold border border-red-500 px-2 py-1">DELETE</button></div></div>`).join(''); 
+        };
+
+        window.addGalleryItem = () => { 
+            const u = document.getElementById('gal-url').value, t = document.getElementById('gal-title').value; 
+            if(!u) return; push(ref(dbRT, 'rpm_system/gallery'), { url: u, title: t || "TEKNO GARAGE" }); 
+            document.getElementById('gal-url').value = ""; document.getElementById('gal-title').value = ""; 
+        };
+
+        window.initSlider = () => {
+            const c = document.getElementById('slider-container');
+            if(!db.gallery.length) { c.innerHTML = "<div class='flex items-center justify-center h-full text-gray-700 heading-retro'>No Gallery Available</div>"; return; }
+            if(currentSlide >= db.gallery.length) currentSlide = 0;
+            c.innerHTML = db.gallery.map((img, i) => `<div class="absolute inset-0 transition-opacity duration-1000 bg-cover bg-center ${i === currentSlide ? 'opacity-100' : 'opacity-0'}" style="background-image: url('${img.url}')"></div>`).join('');
+            document.getElementById('slide-title').innerText = db.gallery[currentSlide].title;
+        };
+
+        window.nextSlide = () => { if(db.gallery.length) { currentSlide = (currentSlide + 1) % db.gallery.length; initSlider(); } };
+        window.prevSlide = () => { if(db.gallery.length) { currentSlide = (currentSlide - 1 + db.gallery.length) % db.gallery.length; initSlider(); } };
+
+        window.processFinance = () => {
+            const d = document.getElementById('tx-desc').value, a = parseInt(document.getElementById('tx-amt').value);
+            if(!d || !a) return;
+            push(ref(dbRT, 'rpm_system/logs'), { desc: d, amt: a, type: 'income', date: new Date().toLocaleDateString() });
+            document.getElementById('tx-desc').value = ""; document.getElementById('tx-amt').value = "";
+        };
+
+        window.processWithdraw = () => {
+            const t = document.getElementById('wd-target').value, a = parseInt(document.getElementById('wd-amt').value);
+            if(!a) return;
+            push(ref(dbRT, 'rpm_system/logs'), { desc: "Cash Withdrawal", amt: a, type: 'withdraw', target: t, date: new Date().toLocaleDateString() });
+            document.getElementById('wd-amt').value = "";
+        };
+
+        window.toggleDuty = (id) => {
+            const s = db.staff.find(x => x.id === id);
+            if(prompt(`VERIFIKASI PIN [${s.nama}]:`) !== s.pin) return alert("PIN SALAH!");
+            const sRef = ref(dbRT, `rpm_system/staff/${id}`);
+            if(s.status === 'OFF') update(sRef, { status: 'ON', lastIn: Date.now() });
+            else update(sRef, { status: 'OFF', totalSec: (s.totalSec || 0) + Math.floor((Date.now() - s.lastIn) / 1000) });
+        };
+
+        window.processAddStaff = () => {
+            const n = document.getElementById('stf-nama').value, j = document.getElementById('stf-jabatan').value, p = document.getElementById('stf-pin').value;
+            if(!n || !p) return;
+            push(ref(dbRT, 'rpm_system/staff'), { nama: n, jabatan: j, pin: p, totalSec: 0, status: 'OFF' });
+            closeModal('modal-tambah-staff');
+        };
+
+        window.openEditStaff = (id) => {
+            const s = db.staff.find(x => x.id === id);
+            document.getElementById('edit-stf-id').value = s.id; document.getElementById('edit-stf-nama').value = s.nama; 
+            document.getElementById('edit-stf-jabatan').value = s.jabatan; document.getElementById('edit-stf-pin').value = s.pin;
+            openModal('modal-edit-staff');
+        };
+
+        window.processUpdateStaff = () => {
+            const id = document.getElementById('edit-stf-id').value;
+            update(ref(dbRT, `rpm_system/staff/${id}`), { nama: document.getElementById('edit-stf-nama').value, jabatan: document.getElementById('edit-stf-jabatan').value, pin: document.getElementById('edit-stf-pin').value });
+            closeModal('modal-edit-staff');
+        };
+
+        window.submitApplication = () => {
+            const nama = document.getElementById('app-nama').value, kontak = document.getElementById('app-kontak').value, peng = document.getElementById('app-pengalaman').value;
+            if(!nama || !kontak) return;
+            push(ref(dbRT, 'rpm_system/apps'), { nama: nama, kontak, pengalaman: peng, date: new Date().toLocaleDateString() });
+            alert("LAMARAN TERKIRIM. KAMI AKAN MENGHUBUNGI ANDA!"); closeModal('modal-lamaran');
+        };
+
+        window.acceptApp = (id) => {
+            const a = db.apps.find(x => x.id === id);
+            const pin = prompt(`BUAT PIN AKSES UNTUK ${a.nama}:`, "1234");
+            if(!pin) return;
+            push(ref(dbRT, 'rpm_system/staff'), { nama: a.nama, jabatan: 'Recruit', pin, totalSec: 0, status: 'OFF' });
+            remove(ref(dbRT, `rpm_system/apps/${id}`));
+        };
+
+        window.confirmReset = (t) => { if(!confirm("TINDAKAN INI TIDAK DAPAT DIBATALKAN. LANJUTKAN?")) return; if(t==='finance') remove(ref(dbRT,'rpm_system/logs')); else db.staff.forEach(s=>update(ref(dbRT,`rpm_system/staff/${s.id}`),{totalSec:0,status:'OFF'})); };
+        window.renderSettings = () => { document.getElementById('salary-settings-list').innerHTML = Object.entries(db.rates).map(([rank, val]) => `<div class="flex justify-between items-center bg-black/40 p-4 rounded border border-gray-700"><span class="heading-retro text-xs">${rank}</span><div class="flex items-center gap-3">Rp <input type="number" id="rate-${rank}" value="${val}" class="w-24 text-right p-1 bg-gray-900 border border-gray-700 rounded text-blue-400 font-bold"></div></div>`).join(''); };
+        window.saveSalaryRates = () => { const nr = {}; Object.keys(db.rates).forEach(r => { nr[r] = parseInt(document.getElementById(`rate-${r}`).value); }); update(ref(dbRT, 'rpm_system/rates'), nr); alert("TARIF GAJI DIPERBARUI!"); };
+        window.toggleRecruitment = (v) => update(ref(dbRT, 'rpm_system'), { recruitmentOpen: v });
+        window.showPage = (id) => { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); };
+        window.switchTab = (id, btn) => { document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden')); document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active')); document.getElementById(id).classList.remove('hidden'); btn.classList.add('active'); };
+        window.loginAdmin = () => { if(prompt("ACCESS PIN:") === "1234") showPage('page-admin'); };
+        window.openModal = (id) => document.getElementById(id).classList.add('active');
+        window.closeModal = (id) => document.getElementById(id).classList.remove('active');
+
+        window.exportGajiWord = () => {
+            const { Document, Packer, Table, TableRow, TableCell, WidthType, Paragraph, TextRun, AlignmentType } = window.docx;
+            const rows = [ new TableRow({ children: [
+                new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "NAMA MEKANIK", bold: true, color: "000000" })] })] }),
+                new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "MENIT", bold: true, color: "000000" })] })] }),
+                new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "TOTAL GAJI", bold: true, color: "000000" })] })] })
+            ]})];
+            db.staff.forEach(s => {
+                const m = Math.min(Math.floor((s.totalSec || 0)/60), LIMIT_MINUTES);
+                rows.push(new TableRow({ children: [
+                    new TableCell({children:[new Paragraph(s.nama.toUpperCase())]}), 
+                    new TableCell({children:[new Paragraph(m.toString())]}), 
+                    new TableCell({children:[new Paragraph("Rp "+(m*(db.rates[s.jabatan]||0)).toLocaleString())]})
+                ]}));
+            });
+            const doc = new Document({ sections: [{ children: [new Paragraph({ children: [new TextRun({ text: "TEKNO MEKANIK - LAPORAN PAYROLL", bold: true, size: 32 })], alignment: AlignmentType.CENTER, spacing: { after: 400 } }), new Table({ rows, width: { size: 100, type: WidthType.PERCENTAGE } })] }] });
+            Packer.toBlob(doc).then(blob => { saveAs(blob, `Payroll_TeknoGarage_${new Date().toLocaleDateString()}.docx`); });
+        };
+    </script>
+</body>
+</html>
